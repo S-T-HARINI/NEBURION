@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { INTERIOR_BY_SLUG, PLANETARY_INTERIORS } from '@/data/interiors';
+import { CATEGORY_LABELS, CELESTIAL_OBJECTS, OBJECT_BY_SLUG } from '@/data';
+import { PLANETARY_INTERIORS } from '@/data/interiors';
+import { getInteriorModelForObject } from '@/lib/catalogue/interiors';
 import { useLabStore } from '@/store/useLabStore';
 import { ROUTES } from '@/lib/routes';
 import { GlassPanel } from '@/components/ui/GlassPanel';
@@ -27,6 +29,20 @@ const PlanetaryInteriorScene = dynamic(
   },
 );
 
+const QUICK_SLUGS = [
+  'earth',
+  'mars',
+  'moon',
+  'jupiter',
+  'saturn',
+  'europa',
+  'sun',
+  'sagittarius-a-star',
+  'orion-nebula',
+  'milky-way',
+  'jwst',
+];
+
 export function InteriorExplorerView() {
   const params = useSearchParams();
   const bodyParam = params.get('body');
@@ -39,14 +55,23 @@ export function InteriorExplorerView() {
   const setCutawayAngleDeg = useLabStore((s) => s.setCutawayAngleDeg);
 
   useEffect(() => {
-    if (bodyParam && INTERIOR_BY_SLUG[bodyParam]) {
+    if (bodyParam && OBJECT_BY_SLUG[bodyParam]) {
       setBodySlug(bodyParam);
     }
   }, [bodyParam, setBodySlug]);
 
-  const model = INTERIOR_BY_SLUG[bodySlug] ?? PLANETARY_INTERIORS[0];
+  const activeObject = OBJECT_BY_SLUG[bodySlug] ?? OBJECT_BY_SLUG['earth'];
+  const model = useMemo(
+    () => (activeObject ? getInteriorModelForObject(activeObject) : PLANETARY_INTERIORS[0]),
+    [activeObject],
+  );
   const activeLayer =
     model.layers.find((l) => l.id === selectedLayerId) ?? model.layers[0];
+
+  const sortedObjects = useMemo(
+    () => [...CELESTIAL_OBJECTS].sort((a, b) => a.name.localeCompare(b.name)),
+    [],
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 space-y-8">
@@ -60,43 +85,63 @@ export function InteriorExplorerView() {
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-display text-3xl md:text-4xl font-semibold text-white">
-            Planetary Interior Explorer
+            Interior Cutaway Explorer
           </h1>
           <EpistemicBadge status="inferred" />
         </div>
         <p className="max-w-2xl text-sm text-[var(--text-secondary)]">
-          Inspect cross-sectional internal structures derived from seismology, gravity harmonics, and magnetic induction.
+          Inspect cross-sectional internal structures for all {CELESTIAL_OBJECTS.length} NEBURION objects—planets, moons, stars, black holes, nebulae, galaxies, and spacecraft.
         </p>
       </header>
 
-      {/* Body selector pills */}
-      <div className="flex flex-wrap gap-2">
-        {PLANETARY_INTERIORS.map((m) => (
-          <button
-            key={m.objectSlug}
-            type="button"
-            onClick={() => setBodySlug(m.objectSlug)}
-            className={`rounded-full px-4 py-1.5 text-xs font-medium border transition-colors ${
-              model.objectSlug === m.objectSlug
-                ? 'border-[var(--accent-cyan)]/50 bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)]'
-                : 'border-[var(--glass-border)] bg-white/[0.03] text-[var(--text-secondary)] hover:text-white'
-            }`}
-          >
-            {m.name}
-          </button>
-        ))}
+      {/* Selector Bar: Quick Pills + All 60 Objects Dropdown */}
+      <div className="flex flex-wrap items-center gap-2">
+        {QUICK_SLUGS.map((slug) => {
+          const obj = OBJECT_BY_SLUG[slug];
+          if (!obj) return null;
+          return (
+            <button
+              key={slug}
+              type="button"
+              onClick={() => setBodySlug(slug)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors ${
+                model.objectSlug === slug
+                  ? 'border-[var(--accent-cyan)]/50 bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)]'
+                  : 'border-[var(--glass-border)] bg-white/[0.03] text-[var(--text-secondary)] hover:text-white'
+              }`}
+            >
+              {obj.name}
+            </button>
+          );
+        })}
+
+        <select
+          value={model.objectSlug}
+          onChange={(e) => setBodySlug(e.target.value)}
+          className="rounded-full border border-[var(--glass-border-hover)] bg-[#070c1b] px-4 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none"
+          aria-label="Select any celestial object interior"
+        >
+          {sortedObjects.map((obj) => (
+            <option key={obj.id} value={obj.slug}>
+              {obj.name} ({CATEGORY_LABELS[obj.category]})
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
         {/* 3D Cross-section */}
         <div className="lg:col-span-3 space-y-3">
-          <div className="relative h-[420px] overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-void)]">
+          <div className="relative h-[430px] overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-void)]">
             <PlanetaryInteriorScene
               model={model}
               selectedLayerId={activeLayer.id}
               cutawayAngleDeg={cutawayAngleDeg}
               onSelectLayer={setSelectedLayerId}
             />
+            <div className="pointer-events-none absolute top-3 left-3 rounded-full border border-white/10 bg-black/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--accent-cyan)] backdrop-blur-md">
+              {model.name} · {model.layers.length} layers
+            </div>
           </div>
 
           <GlassPanel className="flex flex-wrap items-center justify-between gap-4 py-3.5">
@@ -122,7 +167,7 @@ export function InteriorExplorerView() {
           <GlassPanel className="space-y-3">
             <div className="flex items-center justify-between">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent-cyan)]">
-                Internal Layers · R = {model.radiusKm.toLocaleString()} km
+                Layers · R = {model.radiusKm.toLocaleString()} {model.radiusUnit ?? 'km'}
               </p>
               <Link
                 href={ROUTES.object(model.objectSlug)}
@@ -145,19 +190,19 @@ export function InteriorExplorerView() {
                         : 'border-[var(--glass-border)] bg-white/[0.02] hover:bg-white/[0.05]'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <span
                         className="h-3 w-3 rounded-full shrink-0 border border-white/25"
                         style={{ backgroundColor: layer.color }}
                       />
-                      <div>
-                        <p className="text-xs font-medium text-white">{layer.name}</p>
-                        <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-medium text-white">{layer.name}</p>
+                        <p className="truncate font-mono text-[10px] text-[var(--text-muted)]">
                           {layer.depthRangeKm}
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                    <span className="shrink-0 ml-2 font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
                       {layer.state}
                     </span>
                   </button>
