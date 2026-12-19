@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Html, Line } from '@react-three/drei';
+import type { ThreeEvent } from '@react-three/fiber';
 import {
   CELESTIAL_OBJECTS,
   EXPLORER_CONNECTIONS,
@@ -34,11 +35,11 @@ function ExplorerObjectNode({
   return (
     <group position={obj.explorerPosition}>
       <group
-        onClick={(e) => {
+        onClick={(e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation();
           onSelect(obj);
         }}
-        onPointerOver={(e) => {
+        onPointerOver={(e: ThreeEvent<PointerEvent>) => {
           e.stopPropagation();
           setHovered(true);
           document.body.style.cursor = 'pointer';
