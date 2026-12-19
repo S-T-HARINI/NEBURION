@@ -1,17 +1,17 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Orbit, Layers } from 'lucide-react';
-import { CATEGORY_LABELS, INTERIOR_BY_SLUG } from '@/data';
+import { CATEGORY_LABELS } from '@/data';
 import { ROUTES } from '@/lib/routes';
 import type { CelestialObject } from '@/types/celestial';
 import { EpistemicBadge } from '@/components/ui/EpistemicBadge';
 
 interface SpecimenHeaderProps {
   object: CelestialObject;
+  onOpenInterior?: () => void;
 }
 
-export function SpecimenHeader({ object }: SpecimenHeaderProps) {
-  const hasInterior = Boolean(INTERIOR_BY_SLUG[object.slug]);
+export function SpecimenHeader({ object, onOpenInterior }: SpecimenHeaderProps) {
   const inSolarSystem = Boolean(object.orbitalElements && object.orbitalElements.parentId === 'sun');
 
   return (
@@ -56,13 +56,22 @@ export function SpecimenHeader({ object }: SpecimenHeaderProps) {
             View in Solar System
           </Link>
         )}
-        {hasInterior && (
-          <Link
-            href={`${ROUTES.labInteriors}?body=${object.slug}`}
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-blue)] px-4 py-2 text-xs font-medium text-white hover:bg-[#3f7df5]"
+        {onOpenInterior ? (
+          <button
+            type="button"
+            onClick={onOpenInterior}
+            className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-blue)] px-4 py-2 text-xs font-medium text-white hover:bg-[#3f7df5] transition-colors"
           >
             <Layers className="h-3.5 w-3.5" />
-            Explore Interior
+            Explore Interior Cutaway
+          </button>
+        ) : (
+          <Link
+            href={`${ROUTES.labInteriors}?body=${object.slug}`}
+            className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-blue)] px-4 py-2 text-xs font-medium text-white hover:bg-[#3f7df5] transition-colors"
+          >
+            <Layers className="h-3.5 w-3.5" />
+            Explore Interior Cutaway
           </Link>
         )}
       </div>
