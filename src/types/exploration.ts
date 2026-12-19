@@ -32,6 +32,18 @@ export interface TimelineEvent {
   accentColor: string;
 }
 
+export type InteriorLayerState =
+  | 'Solid'
+  | 'Liquid'
+  | 'Plasma'
+  | 'Supercritical'
+  | 'Degenerate / Metallic'
+  | 'Ionized Gas'
+  | 'Relativistic / Spacetime'
+  | 'Dark Matter / Halo'
+  | 'Hardware Subsystem'
+  | 'Unknown';
+
 export interface InteriorLayer {
   id: string;
   name: string;
@@ -39,7 +51,7 @@ export interface InteriorLayer {
   innerRadiusFraction: number;
   depthRangeKm: string;
   composition: string;
-  state: 'Solid' | 'Liquid' | 'Plasma' | 'Supercritical' | 'Degenerate / Metallic';
+  state: InteriorLayerState;
   temperatureRange: string;
   pressureRange: string;
   color: string;
@@ -52,6 +64,7 @@ export interface PlanetaryInteriorModel {
   objectSlug: string;
   name: string;
   radiusKm: number;
+  radiusUnit?: string;
   modelSummary: string;
   uncertaintyNote: string;
   referenceId: string;
