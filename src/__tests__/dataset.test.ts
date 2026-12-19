@@ -5,6 +5,7 @@ import {
   SOLAR_SYSTEM_PLANETS,
   validateDataset,
 } from '@/data';
+import { getInteriorModelForObject } from '@/lib/catalogue/interiors';
 import { PlanetaryInteriorModelSchema, TimelineEventSchema } from '@/schemas';
 import { COSMIC_TIMELINE } from '@/data/timeline';
 
@@ -33,6 +34,14 @@ describe('Astronomical Dataset Scientific Integrity', () => {
     }
     for (const event of COSMIC_TIMELINE) {
       expect(() => TimelineEventSchema.parse(event)).not.toThrow();
+    }
+  });
+
+  it('provides a Zod-valid interior cutaway model for every single celestial object', () => {
+    for (const obj of CELESTIAL_OBJECTS) {
+      const model = getInteriorModelForObject(obj);
+      expect(() => PlanetaryInteriorModelSchema.parse(model)).not.toThrow();
+      expect(model.layers.length).toBeGreaterThanOrEqual(2);
     }
   });
 });
