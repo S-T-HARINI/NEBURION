@@ -2,6 +2,7 @@
 
 import React from 'react';
 import * as THREE from 'three';
+import type { ThreeEvent } from '@react-three/fiber';
 import type { PlanetaryInteriorModel } from '@/types/exploration';
 import { UniverseCanvas } from '../core/UniverseCanvas';
 import { Starfield } from '../core/Starfield';
@@ -47,7 +48,7 @@ export function PlanetaryInteriorScene({
           return (
             <group key={layer.id}>
               <mesh
-                onClick={(e) => {
+                onClick={(e: ThreeEvent<MouseEvent>) => {
                   e.stopPropagation();
                   onSelectLayer(layer.id);
                 }}
