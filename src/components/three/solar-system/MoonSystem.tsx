@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { Html, Line } from '@react-three/drei';
+import type { ThreeEvent } from '@react-three/fiber';
 import type { CelestialObject } from '@/types/celestial';
 import { SpecimenRenderer } from '../specimens/SpecimenRenderer';
 
@@ -57,7 +58,7 @@ export function MoonSystem({
             )}
             <group
               position={[mx, 0, mz]}
-              onClick={(e) => {
+              onClick={(e: ThreeEvent<MouseEvent>) => {
                 e.stopPropagation();
                 onSelect(moon, [mx, 0, mz]);
               }}
