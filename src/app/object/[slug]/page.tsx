@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { CELESTIAL_OBJECTS, OBJECT_BY_SLUG } from '@/data';
@@ -38,7 +38,9 @@ export default async function SpecimenPage({
 
   return (
     <>
-      <SpecimenDetailView object={obj} related={related} references={references} />
+      <Suspense fallback={<div className="p-12 text-center font-mono text-xs text-[var(--text-muted)]">Loading specimen...</div>}>
+        <SpecimenDetailView object={obj} related={related} references={references} />
+      </Suspense>
       <Footer />
     </>
   );
