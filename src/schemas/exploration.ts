@@ -33,6 +33,19 @@ export const TimelineEventSchema = z.object({
   accentColor: z.string().min(4),
 });
 
+export const InteriorLayerStateSchema = z.enum([
+  'Solid',
+  'Liquid',
+  'Plasma',
+  'Supercritical',
+  'Degenerate / Metallic',
+  'Ionized Gas',
+  'Relativistic / Spacetime',
+  'Dark Matter / Halo',
+  'Hardware Subsystem',
+  'Unknown',
+]);
+
 export const InteriorLayerSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -40,7 +53,7 @@ export const InteriorLayerSchema = z.object({
   innerRadiusFraction: z.number().min(0).lt(1),
   depthRangeKm: z.string().min(1),
   composition: z.string().min(1),
-  state: z.enum(['Solid', 'Liquid', 'Plasma', 'Supercritical', 'Degenerate / Metallic']),
+  state: InteriorLayerStateSchema,
   temperatureRange: z.string().min(1),
   pressureRange: z.string().min(1),
   color: z.string().min(4),
@@ -53,6 +66,7 @@ export const PlanetaryInteriorModelSchema = z.object({
   objectSlug: z.string().min(1),
   name: z.string().min(1),
   radiusKm: z.number().positive(),
+  radiusUnit: z.string().min(1).optional(),
   modelSummary: z.string().min(20),
   uncertaintyNote: z.string().min(10),
   referenceId: z.string().min(1),
