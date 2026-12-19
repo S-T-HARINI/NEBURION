@@ -47,7 +47,7 @@ export function NebulaMesh({ visual, radius }: NebulaMeshProps) {
         <mesh key={idx} rotation={rot}>
           <planeGeometry args={[r * 2.2, r * 2.2]} />
           <shaderMaterial
-            ref={(el) => {
+            ref={(el: THREE.ShaderMaterial | null) => {
               matRefs.current[idx] = el;
             }}
             vertexShader={nebulaVertexShader}
