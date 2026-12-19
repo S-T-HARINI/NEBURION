@@ -32,7 +32,7 @@ export function Starfield({ quality = 'high', radius = 260 }: StarfieldProps) {
       const phi = inBand ? Math.PI / 2 + (rng() - 0.5) * 0.42 : Math.acos(u);
       const r = radius * (0.72 + rng() * 0.35);
 
-      let x = r * Math.sin(phi) * Math.cos(theta);
+      const x = r * Math.sin(phi) * Math.cos(theta);
       let y = r * Math.cos(phi);
       let z = r * Math.sin(phi) * Math.sin(theta);
 
