@@ -1,22 +1,32 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+
+let cachedSupport: boolean | null = null;
+
+function subscribe(): () => void {
+  return () => {};
+}
+
+function getSnapshot(): boolean {
+  if (cachedSupport !== null) return cachedSupport;
+  try {
+    const canvas = document.createElement('canvas');
+    const gl =
+      canvas.getContext('webgl2') ||
+      canvas.getContext('webgl') ||
+      canvas.getContext('experimental-webgl');
+    cachedSupport = Boolean(gl);
+  } catch {
+    cachedSupport = false;
+  }
+  return cachedSupport;
+}
+
+function getServerSnapshot(): boolean {
+  return true;
+}
 
 export function useWebGLSupport(): boolean {
-  const [supported, setSupported] = useState(true);
-
-  useEffect(() => {
-    try {
-      const canvas = document.createElement('canvas');
-      const gl =
-        canvas.getContext('webgl2') ||
-        canvas.getContext('webgl') ||
-        canvas.getContext('experimental-webgl');
-      setSupported(Boolean(gl));
-    } catch {
-      setSupported(false);
-    }
-  }, []);
-
-  return supported;
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
