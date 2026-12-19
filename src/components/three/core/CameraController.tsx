@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, type ComponentRef } from 'react';
 import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
@@ -30,7 +29,7 @@ export function CameraController({
   autoRotate = false,
   autoRotateSpeed = 0.25,
 }: CameraControllerProps) {
-  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
   const { camera } = useThree();
   const prefersReduced = useReducedMotion();
 
