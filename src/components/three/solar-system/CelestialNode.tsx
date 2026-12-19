@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Html } from '@react-three/drei';
+import type { ThreeEvent } from '@react-three/fiber';
 import type { CelestialObject } from '@/types/celestial';
 import { SpecimenRenderer } from '../specimens/SpecimenRenderer';
 import { MoonSystem } from './MoonSystem';
@@ -35,11 +36,11 @@ export function CelestialNode({
   return (
     <group position={position}>
       <group
-        onClick={(e) => {
+        onClick={(e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation();
           onSelect(object, position);
         }}
-        onPointerOver={(e) => {
+        onPointerOver={(e: ThreeEvent<PointerEvent>) => {
           e.stopPropagation();
           setHovered(true);
           document.body.style.cursor = 'pointer';
